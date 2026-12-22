@@ -17,6 +17,7 @@ import { InitialsSquare } from '@/ui/Avatar';
 import { LeaderboardBar, ProgressRing, WeeklyBars, type Bar } from '@/ui/Charts';
 import { ScreenIn, SectionHeader } from '@/ui/Layout';
 import { SecondaryButton } from '@/ui/Button';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { Txt } from '@/ui/Txt';
 import { t } from '@/i18n';
 
@@ -25,6 +26,7 @@ export function StatsScreen() {
   const router = useRouter();
   const { stats, leaderboard, refresh } = useClan();
   const scroller = useScrollReset();
+  const tabBarSpace = useTabBarSpace();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -45,7 +47,7 @@ export function StatsScreen() {
     <ScrollView
       ref={scroller}
       style={{ backgroundColor: p.paper }}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={{ paddingBottom: space.block + tabBarSpace }}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={brand.accent} />
@@ -124,7 +126,6 @@ function BoardRow({ row }: { row: LeaderboardRow }) {
 
 const styles = StyleSheet.create({
   emptyChart: { gap: 14 },
-  scroll: { paddingBottom: space.block },
   head: {
     paddingHorizontal: space.gutter,
     paddingTop: 16,

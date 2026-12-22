@@ -14,6 +14,7 @@ import {
   StyleSheet,
   TextInput,
   View,
+  type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
 
@@ -26,7 +27,7 @@ export interface FieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
   error?: string | null;
   helper?: string;
-  inputRef?: Ref<TextInput>;
+  inputRef?: Ref<TextInputInstance>;
 }
 
 export function Field({ label, error, helper, inputRef, secureTextEntry, ...rest }: FieldProps) {

@@ -11,10 +11,10 @@
  * If the club later wants a live route line or pan/zoom, swap this for
  * react-native-maps behind the same props — nothing above it changes.
  *
- * Tiles come from the OpenStreetMap public server, which is fine for
- * development but asks that production traffic use a proper provider. Point
- * TILE_URL at your own tile host (or MapTiler / Stadia / Thunderforest) before
- * launch; that is the only line that needs to change.
+ * Set EXPO_PUBLIC_MAP_TILES_URL to a provider's 256px raster address, with {z},
+ * {x} and {y} in it. Without one, development uses OpenStreetMap's public server,
+ * which isn't meant for released apps, and a released app shows a directions
+ * button instead of a map.
  */
 
 import { useMemo } from 'react';
@@ -22,6 +22,7 @@ import { Image, Linking, Platform, Pressable, StyleSheet, View } from 'react-nat
 
 import { brand } from '../theme/tokens';
 import { usePalette } from '../theme/ThemeProvider';
+import { SecondaryButton } from './Button';
 import { grayscale } from './filters';
 import { Placeholder } from './Placeholder';
 import { Txt } from './Txt';
@@ -29,8 +30,13 @@ import { t } from '../i18n';
 
 const TILE_SIZE = 256;
 const ZOOM = 15;
+const TILES =
+  process.env.EXPO_PUBLIC_MAP_TILES_URL ||
+  (__DEV__ ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' : '');
+const CREDIT = `${TILES.includes('maptiler') ? '© MapTiler ' : ''}© OpenStreetMap contributors`;
+
 const TILE_URL = (z: number, x: number, y: number) =>
-  `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  TILES.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y));
 
 /** Web-mercator world pixel coordinates at the given zoom. */
 function project(lat: number, lng: number, zoom: number) {
@@ -100,6 +106,8 @@ export function MeetMap({ lat, lng, label, height = 130 }: MeetMapProps) {
     void Linking.openURL(url).catch(() => undefined);
   };
 
+  if (!TILES) return <SecondaryButton label={t('run.directions')} onPress={openInMaps} />;
+
   return (
     <Pressable
       onPress={openInMaps}
@@ -132,6 +140,12 @@ export function MeetMap({ lat, lng, label, height = 130 }: MeetMapProps) {
           {t('run.meetMap')}
         </Txt>
       </View>
+
+      <View style={[styles.credit, { backgroundColor: p.paper }]} pointerEvents="none">
+        <Txt role="micro" muted>
+          {CREDIT}
+        </Txt>
+      </View>
     </Pressable>
   );
 }
@@ -161,6 +175,7 @@ const styles = StyleSheet.create({
     borderColor: '#ffffff',
   },
   markerStem: { width: 2, height: 10, backgroundColor: brand.accent },
+  credit: { position: 'absolute', right: 0, top: 0, paddingHorizontal: 6, paddingVertical: 2 },
   caption: {
     position: 'absolute',
     left: 0,

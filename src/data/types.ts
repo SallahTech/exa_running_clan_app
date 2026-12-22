@@ -28,7 +28,7 @@ export interface MyRsvp {
 export interface RunSummary {
   occurrence_id: string;
   series_id: string;
-  slug: 'wed' | 'sun' | string;
+  slug: 'track' | 'long' | string;
   title: string;
   subtitle: string;
   starts_at: string;
@@ -59,6 +59,7 @@ export interface RosterEntry {
 
 export interface RunMessage {
   id: string;
+  author_id: string;
   author: string;
   initials: string;
   body: string;
@@ -166,6 +167,7 @@ export interface Me {
 
 export interface PostComment {
   id: string;
+  author_id: string;
   author: string;
   initials: string;
   body: string;
@@ -184,10 +186,30 @@ export interface RunContact {
 export interface SeriesDetails {
   id: string;
   title: string;
+  /** ISO: 1 = Monday. */
+  weekday: number;
   start_time: string;
   meet_point_name: string;
   meet_lat: number | null;
   meet_lng: number | null;
   after_label: string;
   description: string;
+}
+
+export type ContentKind = 'post' | 'comment' | 'message';
+
+export interface BlockedMember {
+  member_id: string;
+  name: string;
+}
+
+/** One reported item, however many members reported it. */
+export interface ContentReport {
+  kind: ContentKind;
+  target_id: string;
+  author: string;
+  body: string;
+  photo: string | null;
+  reports: number;
+  created_at: string;
 }

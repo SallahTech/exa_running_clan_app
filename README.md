@@ -1,8 +1,8 @@
 # Exa Running Clan
 
 Mobile app for Exa Running Clan — a running group of about 350 in Girne, North
-Cyprus, founded in 2025, with two weekly runs: Wednesday Trackday and Sunday long
-run. Built from the design handoff in
+Cyprus, founded in 2025, with two weekly runs: Trackday (Tuesdays in winter) and the Sunday
+long run. Built from the design handoff in
 [`design_handoff_exa_running_clan/`](design_handoff_exa_running_clan/).
 
 **Expo (React Native) + TypeScript + Supabase.** One codebase for iOS, Android and web.
@@ -44,22 +44,29 @@ psql "$DATABASE_URL" -f supabase/seed.sql
 ```
 
 Or paste the files into the SQL editor in order:
-`0001_schema.sql` to `0005_girne.sql` in order, then `seed.sql`.
+`0001_schema.sql` to `0008_safety.sql` in order, then `seed.sql`.
 
 The seed creates the two run series, an invented 120-strong roster, twelve weeks
 of activity history, RSVPs, feed posts, run chat and a clan challenge. Their start
-times and meeting points are placeholders until the club's real ones are added.
+times and meeting points are the club's own.
 Every demo account signs in with the password **`exaclan2026`**; sign in as
 `ayse@exaclan.test`.
 
 ### Going live
 
+The privacy policy, community rules, account deletion and email confirmation pages
+are in `docs/`, served by GitHub Pages. The app links to them from Settings and sign-up.
+
+Members can report posts, comments and run chat, and block each other. Leaders review
+reports in **Settings → Reported content**.
+
 The app is in Turkish and English; the strings are in `src/i18n/`. Run names and
 details are stored once, in whichever language a leader types them.
 
-1. Apply `supabase/migrations/0005_girne.sql` and `0006_features.sql`. Don't run
+1. Apply every file in `supabase/migrations/` in order. Don't run
    `seed.sql` against a real project: it's demo data.
-2. Create the two weekly runs, then make the first admin in the SQL editor:
+2. Create the two weekly runs. If demo data ever reached the project,
+   `supabase/clear_demo_data.sql` removes it and adds them. Then make the first admin in the SQL editor:
    `update public.member set role = 'admin' where email = '...';`
    After that, leaders can edit runs and add races in the app.
 3. In **Authentication → URL Configuration**, allow the `exaclan://**` redirect so
@@ -112,7 +119,7 @@ call:
 
 That also means "this week" is defined once, and it is the club's week:
 everything is stored UTC and bucketed in `Asia/Nicosia`, the same clock Girne
-keeps, so a member travelling abroad still sees the clan's Wednesday.
+keeps, so a member travelling abroad still sees the clan's Tuesday.
 
 Writes are optimistic — RSVP, kudos and pace group apply locally, then reconcile
 against the count the server returns. A failure rolls the change back and
@@ -167,10 +174,8 @@ rather than forcing a native dev build, and look identical on every platform.
 Tapping hands off to the phone's own maps app for directions. Swap in
 react-native-maps behind the same props if pan/zoom is ever wanted.
 
-> **Before launch:** `TILE_URL` in `MeetMap.tsx` points at the public
-> OpenStreetMap tile server, which is fine for development but asks that
-> production traffic use a proper provider. Point it at your own tile host or a
-> commercial one (MapTiler, Stadia, Thunderforest). It is the only line to change.
+> **Before launch:** set `EXPO_PUBLIC_MAP_TILES_URL` to a map provider's tiles (see
+> `.env.example`). Without it, a released app shows a directions button instead of a map.
 
 ---
 

@@ -103,6 +103,13 @@ Deno.serve(async (req) => {
       .eq('author_id', caller);
     if (!count) return json(403, { error: 'no comment from this member' });
 
+    // A blocked pair hears nothing from each other.
+    const { count: blocked } = await db
+      .from('member_block')
+      .select('blocker_id', { count: 'exact', head: true })
+      .or(`and(blocker_id.eq.${caller},blocked_id.eq.${post.author_id}),and(blocker_id.eq.${post.author_id},blocked_id.eq.${caller})`);
+    if (blocked) return json(200, { sent: 0 });
+
     const { data: who } = await db.from('member').select('full_name').eq('id', caller).single();
     const { data: rows } = await db
       .from('push_token')

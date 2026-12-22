@@ -57,10 +57,24 @@ const secureStorage = {
 
 const storage = Platform.OS === 'web' ? AsyncStorage : secureStorage;
 
+/**
+ * supabase-js drops the body of a failed auth request, which is where the server
+ * says why. Print it in development, without the request, which holds a password.
+ */
+const loggingFetch: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  if (res.status >= 500) {
+    const body = await res.clone().text().catch(() => '');
+    console.warn(`[supabase] ${res.status} ${body}`);
+  }
+  return res;
+};
+
 export const supabase: SupabaseClient = createClient(
   SUPABASE_URL || 'http://localhost:54321',
   SUPABASE_ANON_KEY || 'anon-key-not-set',
   {
+    global: __DEV__ ? { fetch: loggingFetch } : {},
     auth: {
       storage,
       autoRefreshToken: true,

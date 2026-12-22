@@ -8,7 +8,10 @@
 
 import { supabase } from './supabase';
 import type {
+  BlockedMember,
   Challenge,
+  ContentKind,
+  ContentReport,
   FeedPost,
   LeaderboardRow,
   Me,
@@ -202,12 +205,43 @@ export function addComment(postId: string, body: string): Promise<{ id: string }
   return rpc('api_add_comment', { p_post: postId, p_body: body });
 }
 
+// ---------------------------------------------------------------- safety
+
+export function report(kind: ContentKind, id: string): Promise<unknown> {
+  return rpc('api_report', { p_kind: kind, p_id: id });
+}
+
+export function deleteContent(kind: ContentKind, id: string): Promise<unknown> {
+  return rpc('api_delete_content', { p_kind: kind, p_id: id });
+}
+
+export function setBlock(memberId: string, on: boolean): Promise<unknown> {
+  return rpc('api_set_block', { p_member: memberId, p_on: on });
+}
+
+export function getBlocked(): Promise<BlockedMember[]> {
+  return rpc('api_my_blocks');
+}
+
+/** Permanent: the account and everything that belongs to it. */
+export function deleteAccount(): Promise<unknown> {
+  return rpc('api_delete_account');
+}
+
 // ---------------------------------------------------------------- leader tools
+
+export function getReports(): Promise<ContentReport[]> {
+  return rpc('api_open_reports');
+}
+
+export function resolveReport(kind: ContentKind, id: string, remove: boolean): Promise<unknown> {
+  return rpc('api_resolve_report', { p_kind: kind, p_id: id, p_remove: remove });
+}
 
 export async function getSeries(seriesId: string): Promise<SeriesDetails> {
   const { data, error } = await supabase
     .from('run_series')
-    .select('id, title, start_time, meet_point_name, meet_lat, meet_lng, after_label, description')
+    .select('id, title, weekday, start_time, meet_point_name, meet_lat, meet_lng, after_label, description')
     .eq('id', seriesId)
     .single();
   if (error) throw new Error(error.message);
@@ -243,6 +277,7 @@ export function manageOccurrence(input: {
 export function updateSeries(input: {
   seriesId: string;
   title: string;
+  weekday: number;
   startTime: string;
   meetPoint: string;
   lat: number | null;
@@ -259,6 +294,7 @@ export function updateSeries(input: {
     p_lng: input.lng,
     p_after: input.after,
     p_description: input.description,
+    p_weekday: input.weekday,
   });
 }
 

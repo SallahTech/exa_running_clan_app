@@ -108,6 +108,8 @@ function Root() {
         <Stack.Screen name="(auth)" />
         {/* Pushed over the tabs — the tab bar is fixed at five in the design. */}
         <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="blocked" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="reports" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="compose" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="log-run" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="manage-run" options={{ animation: 'slide_from_right' }} />

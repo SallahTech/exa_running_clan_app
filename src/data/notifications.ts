@@ -8,6 +8,7 @@
  * work.
  */
 
+import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -32,6 +33,15 @@ if (native) {
 
 let savedToken: string | null = null;
 
+/** Android 13 shows no permission prompt until a channel exists. */
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('default', {
+    name: 'Exa Running Clan',
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+}
+
 /** Asks only when `ask` is set, so the prompt appears at a moment that explains it. */
 export async function notificationsAllowed(ask: boolean): Promise<boolean> {
   if (!native) return false;
@@ -39,6 +49,7 @@ export async function notificationsAllowed(ask: boolean): Promise<boolean> {
     const now = await Notifications.getPermissionsAsync();
     if (now.granted) return true;
     if (!ask || !now.canAskAgain) return false;
+    await ensureChannel();
     return (await Notifications.requestPermissionsAsync()).granted;
   } catch {
     return false;
@@ -48,7 +59,10 @@ export async function notificationsAllowed(ask: boolean): Promise<boolean> {
 export async function registerForPush(): Promise<void> {
   if (!native) return;
   try {
-    const { data } = await Notifications.getExpoPushTokenAsync();
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    if (!projectId) return;
+    await ensureChannel();
+    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
     savedToken = data;
     await api.savePushToken(data, Platform.OS, language());
   } catch {

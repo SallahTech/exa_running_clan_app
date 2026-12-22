@@ -4,7 +4,7 @@
  * screens.
  *
  * Everything user-facing is Cyprus local time. A member on a work trip should
- * still see the clan's Wednesday, so the club timezone is passed explicitly rather
+ * still see the clan's Tuesday, so the club timezone is passed explicitly rather
  * than falling back to the device's.
  */
 

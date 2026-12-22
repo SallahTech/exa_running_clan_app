@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { kmWhole, monthYear } from '@/data/format';
+import { openInstagram, openWhatsApp } from '@/data/links';
 import { paceShort } from '@/data/types';
 import { useClan } from '@/state/ClanProvider';
 import { useScrollReset } from '@/ui/useScrollReset';
@@ -20,6 +21,7 @@ import { Gradient } from '@/ui/Gradient';
 import { ScreenIn, SectionHeader, StatBlock } from '@/ui/Layout';
 import { PaceSelector } from '@/ui/Segmented';
 import { SettingRow } from '@/ui/SettingRow';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { Txt } from '@/ui/Txt';
 import { t, useI18n } from '@/i18n';
 
@@ -30,6 +32,7 @@ export function YouScreen() {
   const { preference } = useTheme();
   const { preference: languagePreference } = useI18n();
   const scroller = useScrollReset();
+  const tabBarSpace = useTabBarSpace();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -56,7 +59,7 @@ export function YouScreen() {
     <ScrollView
       ref={scroller}
       style={{ backgroundColor: p.paper }}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={{ paddingBottom: space.block + tabBarSpace }}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={brand.accent} />
@@ -103,6 +106,9 @@ export function YouScreen() {
 
         <View style={styles.rowsGap} />
 
+        <SettingRow label={t('you.whatsapp')} value={t('you.join')} trailing onPress={openWhatsApp} />
+        <SettingRow label={t('you.instagram')} value="@exarunningclan" trailing onPress={openInstagram} />
+
         {/* Every one of them is something Settings can
             change, so they lead there rather than sitting as dead text. */}
         {rows.map((r) => (
@@ -141,7 +147,6 @@ function notificationLabel(runDay?: boolean, chat?: boolean): string {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: space.block },
   header: { paddingHorizontal: space.gutter, paddingTop: 32, paddingBottom: 24 },
   name: { marginTop: 10 },
   headerStats: { flexDirection: 'row', marginTop: 32 },

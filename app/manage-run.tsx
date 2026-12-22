@@ -49,6 +49,7 @@ export default function ManageRun() {
   const [busyDate, setBusyDate] = useState(false);
 
   const [title, setTitle] = useState('');
+  const [weekday, setWeekday] = useState<string | null>(null);
   const [time, setTime] = useState('');
   const [place, setPlace] = useState('');
   const [location, setLocation] = useState('');
@@ -69,6 +70,7 @@ export default function ManageRun() {
       .getSeries(seriesId)
       .then((s) => {
         setTitle(s.title);
+        setWeekday(String(s.weekday));
         setTime(s.start_time.slice(0, 5));
         setPlace(s.meet_point_name);
         setLocation(s.meet_lat !== null ? `${s.meet_lat}, ${s.meet_lng}` : '');
@@ -116,13 +118,14 @@ export default function ManageRun() {
     const coords = location.trim() ? parseLocation(location) : null;
     if (location.trim() && !coords) next.location = t('manage.locationError');
     setErrors(next);
-    if (Object.values(next).some(Boolean) || !seriesId) return;
+    if (Object.values(next).some(Boolean) || !seriesId || !weekday) return;
 
     setBusyWeekly(true);
     try {
       await api.updateSeries({
         seriesId,
         title,
+        weekday: Number(weekday),
         startTime: time.trim(),
         meetPoint: place,
         lat: coords?.lat ?? null,
@@ -194,6 +197,16 @@ export default function ManageRun() {
               {t('manage.weeklyHelp')}
             </Txt>
             <FormField label={t('manage.name')} value={title} onChangeText={setTitle} error={errors.title} />
+            <View style={styles.control}>
+              <Txt role="appLabel" muted style={styles.dayLabel}>
+                {t('manage.day')}
+              </Txt>
+              <Segmented
+                options={t('manage.dayShort').split(',').map((label, i) => ({ value: String(i + 1), label }))}
+                value={weekday ?? ''}
+                onChange={setWeekday}
+              />
+            </View>
             <FormField
               label={t('manage.time')}
               value={time}
@@ -217,7 +230,7 @@ export default function ManageRun() {
             <SecondaryButton
               label={busyWeekly ? t('manage.busy') : t('manage.saveWeekly')}
               onPress={saveWeekly}
-              disabled={busyWeekly}
+              disabled={busyWeekly || !weekday}
             />
 
             <SectionHeader title={t('manage.contacts')} style={styles.section} />
@@ -264,6 +277,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: space.gutter, paddingBottom: space.block },
   notAllowed: { paddingHorizontal: space.gutter },
   header: { marginTop: 8, marginBottom: 14 },
+  dayLabel: { marginBottom: 8 },
   control: { marginBottom: 18 },
   section: { marginTop: space.block, marginBottom: 8 },
   help: { marginBottom: 16 },

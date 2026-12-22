@@ -16,6 +16,14 @@ export const en = {
   'auth.email': 'Email', 'auth.password': 'Password', 'auth.emailInvalid': 'Enter a valid email address',
   'auth.showPassword': 'Show password', 'auth.hidePassword': 'Hide password', 'auth.show': 'Show', 'auth.hide': 'Hide',
   'auth.offline': 'No connection. Try again when you are back online.',
+  'more.label': 'Report or block {name}', 'more.labelMine': 'Delete this', 'more.report': 'Report', 'more.reportTitle': 'Report this?', 'more.reportBody': 'A run leader will review it and can remove it. The author is not told who reported it.',
+  'more.reported': 'Reported. A leader will review it.', 'more.block': 'Block', 'more.blockName': 'Block {name}', 'more.blockTitle': 'Block {name}?', 'more.blockBody': "You won't see each other's posts, comments or run chat. You can undo this in Settings.", 'more.blocked': 'Blocked',
+  'more.delete': 'Delete', 'more.deleteTitle': 'Delete this?', 'more.deleteBody': "It can't be undone.", 'more.deleted': 'Deleted', 'more.failed': "That didn't work. Try again.", 'more.loadFailed': "Couldn't load this. Go back and try again.",
+  'blocked.title': 'Blocked members', 'blocked.empty': "You haven't blocked anyone.", 'blocked.unblock': 'Unblock',
+  'reports.title': 'Reported content', 'reports.empty': 'Nothing to review.', 'reports.post': 'Post', 'reports.comment': 'Comment', 'reports.message': 'Run chat', 'reports.count': 'Reports: {n}', 'reports.keep': 'Keep', 'reports.remove': 'Remove', 'reports.removeTitle': 'Remove this?', 'reports.removeBody': 'Nobody in the clan will see it any more.',
+  'settings.safety': 'Safety and privacy', 'settings.rules': 'Community rules', 'settings.privacy': 'Privacy policy', 'settings.delete': 'Delete account', 'settings.deleting': 'Deleting…', 'settings.deleteTitle': 'Delete your account?', 'settings.deleteBody': "Your profile, runs, posts, comments and photos are permanently deleted. This can't be undone.", 'settings.deleteFailed': "Couldn't delete your account. Check your connection and try again.",
+  'reg.agree': 'By joining you agree to the', 'reg.and': 'and',
+  'auth.serverError': 'Something went wrong on our side. Try again in a few minutes.',
 
   'signin.headline': 'Welcome\nback.', 'signin.sub': 'Two runs a week, and the next one is waiting.',
   'signin.passwordMissing': 'Enter your password', 'signin.forgotNeedsEmail': 'Enter your email first and we will send a reset link',
@@ -32,13 +40,13 @@ export const en = {
   'reg.ownPaceHint': 'Whatever feels comfortable', 'reg.minKm': 'min/km', 'reg.minKmLabel': '{pace} minutes per kilometre',
   'reg.ownPaceLabel': 'Own pace, whatever feels comfortable',
   'reg.runsTitle': 'Which runs\nare yours?', 'reg.runsSub': 'Choose the runs you usually join. You can still come to either.',
-  'reg.wed': 'WED', 'reg.sun': 'SUN', 'reg.wedLabel': 'Trackday', 'reg.sunLabel': 'Long run',
+  'reg.track': 'TRACK', 'reg.long': 'LONG RUN', 'reg.trackLabel': 'Intervals, your own program', 'reg.longLabel': 'Sunday morning, your own distance',
   'reg.continue': 'Continue', 'reg.submit': 'Join the clan', 'reg.busy': 'Joining…',
   'reg.emailTaken': 'That email is already on the roster. Sign in instead.', 'reg.passwordRejected': 'That password was rejected. Try a longer one.',
 
   'done.kicker': "Member #{n} · you're in", 'done.headline': 'See you\n{day},\n{name}.', 'done.runner': 'runner',
   'done.runLine': '{title}, {time}. {place}. {pace}', 'done.ownPace': 'Run at whatever pace feels comfortable.', 'done.lookFor': 'Look out for the {pace} group.',
-  'done.paceGroup': 'Pace group', 'done.going': 'Going {day}', 'done.open': 'Open the app', 'done.dayFallback': 'Wednesday',
+  'done.paceGroup': 'Pace group', 'done.going': 'Going {day}', 'done.open': 'Open the app', 'done.dayFallback': 'Sunday',
   'done.confirmKicker': 'One last step', 'done.confirmTitle': 'Check your\nemail.',
   'done.confirmBody': 'We sent a confirmation link to {email}. Tap it, then sign in.', 'done.toSignIn': 'Go to sign in',
 
@@ -53,7 +61,7 @@ export const en = {
   'run.isCancelled': 'This run is cancelled', 'run.changedBanner': 'This run has changed', 'run.details': '{title} details', 'run.detailsFallback': 'Run details',
   'run.meet': 'Meet', 'run.distance': 'Distance', 'run.surface': 'Surface', 'run.afterLabel': 'After', 'run.pickPace': 'Pick your pace group', 'run.chat': 'Run chat', 'run.pinned': 'Pinned',
   'run.messagePlaceholder': 'Message the group', 'run.send': 'Send', 'run.sendLabel': 'Send message', 'run.moreRunners': 'Show {n} more runners',
-  'run.addCalendar': 'Add to calendar', 'run.manage': 'Manage this run', 'run.meetMap': 'Meet · tap for directions', 'run.meetMapLabel': 'Meet point: {place}. Opens in maps.', 'run.mapPlaceholder': 'map — {place}',
+  'run.addCalendar': 'Add to calendar', 'run.manage': 'Manage this run', 'run.whatsapp': 'Open the WhatsApp group', 'run.directions': 'Get directions', 'run.meetMap': 'Meet · tap for directions', 'run.meetMapLabel': 'Meet point: {place}. Opens in maps.', 'run.mapPlaceholder': 'map — {place}',
 
   'home.next': 'Next clan run · {day} {time}', 'home.startsIn': 'Starts in {d} days {h} hours {m} minutes',
   'home.days': 'Days', 'home.hrs': 'Hrs', 'home.min': 'Min', 'home.sec': 'Sec',
@@ -86,6 +94,7 @@ export const en = {
 
   'you.since': 'Member #{n} · since {date}', 'you.paceGroup': 'Pace group', 'you.clanRuns': 'Clan runs', 'you.kmYear': 'KM {year}', 'you.minKm': 'Min per km', 'you.paceHelp': 'Switch any time, or pick Own and run whatever feels comfortable. Nobody finishes alone.',
   'you.emergency': 'Emergency contact', 'you.added': 'Added', 'you.kit': 'Clan kit', 'you.notifications': 'Notifications', 'you.runDayChat': 'Run day + comments', 'you.runDay': 'Run day', 'you.chat': 'Comments', 'you.off': 'Off', 'you.appearance': 'Appearance', 'you.language': 'Language',
+  'you.whatsapp': 'WhatsApp group', 'you.join': 'Join', 'you.instagram': 'Instagram',
 
   'settings.member': 'Member #{n}', 'settings.title': 'Settings', 'settings.appearance': 'Appearance', 'settings.dark': 'Dark', 'settings.light': 'Light', 'settings.system': 'System', 'settings.appearanceHelp': 'System follows your phone. The clan red stays the same.',
   'settings.language': 'Language', 'settings.langSystem': 'Phone', 'settings.langHelp': 'Phone follows your phone’s language. Run details appear as the leaders wrote them.',
@@ -97,7 +106,7 @@ export const en = {
 
   'manage.kicker': 'Leader tools', 'manage.date': 'This date', 'manage.onTrack': 'On', 'manage.statusChanged': 'Changed', 'manage.statusCancelled': 'Cancelled', 'manage.notice': 'Notice for runners', 'manage.noticePlaceholder': 'Storm forecast, so we start at the café instead.',
   'manage.meetDate': 'Meeting point, this date only', 'manage.meetDateHelp': 'Leave empty to use the usual meeting point.', 'manage.saveDate': 'Save and tell runners', 'manage.busy': 'Saving…', 'manage.savedDate': 'Run updated', 'manage.failed': "Couldn't save. Check your connection and try again.",
-  'manage.weekly': 'Every week', 'manage.weeklyHelp': 'Changing the time moves every upcoming date. People who already joined stay on the list.', 'manage.name': 'Run name', 'manage.time': 'Start time · 24-hour', 'manage.timeError': 'Use 24-hour time, like 19:00', 'manage.place': 'Meeting point', 'manage.placeError': 'Enter a meeting point', 'manage.nameError': 'Enter a name',
+  'manage.weekly': 'Every week', 'manage.weeklyHelp': 'Changing the day or time moves every upcoming date. People who already joined stay on the list.', 'manage.name': 'Run name', 'manage.day': 'Day', 'manage.dayShort': 'MON,TUE,WED,THU,FRI,SAT,SUN', 'manage.time': 'Start time · 24-hour', 'manage.timeError': 'Use 24-hour time, like 19:00', 'manage.place': 'Meeting point', 'manage.placeError': 'Enter a meeting point', 'manage.nameError': 'Enter a name',
   'manage.location': 'Map location', 'manage.locationHelp': 'Paste coordinates (35.33, 33.31) or a full Google Maps link. Leave empty for no map.', 'manage.locationError': "That doesn't contain coordinates. Long-press the spot in Google Maps and copy the numbers.", 'manage.after': 'After the run', 'manage.description': 'Description', 'manage.saveWeekly': 'Save weekly details', 'manage.savedWeekly': 'Weekly details saved',
   'manage.contacts': 'Emergency contacts', 'manage.contactsHelp': 'Everyone going on this date. Keep these private.', 'manage.noContact': 'No contact added', 'manage.nobody': 'Nobody has joined yet.', 'manage.callLabel': 'Call {name}', 'manage.notAllowed': 'Only leaders can manage runs.', 'manage.contactsFailed': "Couldn't load contacts",
 

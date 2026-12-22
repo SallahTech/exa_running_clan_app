@@ -13,7 +13,7 @@
 
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { kmWhole } from '@/data/format';
@@ -26,9 +26,11 @@ import { ScreenHeader } from '@/ui/ScreenHeader';
 import { Segmented } from '@/ui/Segmented';
 import { SettingRow, SettingsSection, ToggleRow } from '@/ui/SettingRow';
 import { SecondaryButton } from '@/ui/Button';
+import { confirm } from '@/ui/confirm';
 import { FormField } from '@/ui/Field';
 import { Txt } from '@/ui/Txt';
 import { t, useI18n } from '@/i18n';
+import { openPrivacy, openRules } from '@/data/links';
 import { notificationsAllowed, registerForPush } from '@/data/notifications';
 import { useToast } from '@/ui/Toast';
 
@@ -40,8 +42,9 @@ export default function Settings() {
   const p = usePalette();
   const router = useRouter();
   const { preference, setPreference } = useTheme();
-  const { me, stats, updateProfile } = useClan();
-  const { signOut } = useAuth();
+  const { me, stats, updateProfile, isLeader } = useClan();
+  const { signOut, deleteAccount } = useAuth();
+  const [deleting, setDeleting] = useState(false);
   const toast = useToast();
   const { preference: languagePreference, setPreference: setLanguagePreference } = useI18n();
 
@@ -204,23 +207,40 @@ export default function Settings() {
             </View>
           </SettingsSection>
 
+          <SettingsSection title={t('settings.safety')}>
+            {isLeader ? (
+              <SettingRow label={t('reports.title')} trailing onPress={() => router.push('/reports')} />
+            ) : null}
+            <SettingRow label={t('blocked.title')} trailing onPress={() => router.push('/blocked')} />
+            <SettingRow label={t('settings.rules')} trailing onPress={openRules} />
+            <SettingRow label={t('settings.privacy')} trailing onPress={openPrivacy} />
+          </SettingsSection>
+
           <SettingsSection title={t('settings.account')}>
             <SettingRow label={t('settings.memberNumber')} value={me ? `#${me.member_number}` : '—'} />
             <SettingRow label={t('settings.email')} value={me?.email ?? '—'} />
             <SettingRow
               label={t('settings.signOut')}
               danger
-              onPress={() => {
-                // Alert.alert does nothing in the browser.
-                if (Platform.OS === 'web') {
-                  if (window.confirm(t('settings.signOutConfirm'))) void signOut();
-                  return;
-                }
-                Alert.alert(t('settings.signOut'), t('settings.signOutConfirm'), [
-                  { text: t('common.cancel'), style: 'cancel' },
-                  { text: t('settings.signOut'), style: 'destructive', onPress: () => void signOut() },
-                ]);
-              }}
+              onPress={() =>
+                confirm(t('settings.signOut'), t('settings.signOutConfirm'), t('settings.signOut'), () => void signOut())
+              }
+            />
+            <SettingRow
+              label={t(deleting ? 'settings.deleting' : 'settings.delete')}
+              danger
+              onPress={
+                deleting
+                  ? undefined
+                  : () =>
+                      confirm(t('settings.deleteTitle'), t('settings.deleteBody'), t('settings.delete'), () => {
+                        setDeleting(true);
+                        deleteAccount().catch(() => {
+                          setDeleting(false);
+                          toast.show(t('settings.deleteFailed'));
+                        });
+                      })
+              }
             />
           </SettingsSection>
         </ScreenIn>

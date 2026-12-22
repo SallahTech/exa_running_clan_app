@@ -26,13 +26,13 @@ insert into public.run_series
   (slug, title, weekday, start_time, meet_point_name, meet_lat, meet_lng,
    distance_label, surface, after_label, subtitle, description, pace_groups)
 values
-  ('wed', 'Trackday', 3, '19:00', 'Meeting point to be confirmed', null, null,
+  ('track', 'Trackday', 2, '18:00', '20 Temmuz or GAU stadium', null, null,
    'Track session', 'Track', 'Coffee', 'Track session · every pace welcome',
-   'Track session for every pace. Coffee together afterwards.',
+   'Track and intervals. Everyone runs their own program. Usually at 20 Temmuz Stadium, next to 3rd Generation Café, or at the GAU stadium.',
    '{4:45,6:00,6:30,7:00,open}'),
-  ('sun', 'Long Run', 7, '07:00', 'Meeting point to be confirmed', null, null,
+  ('long', 'Long Run', 7, '06:30', 'Announced on WhatsApp', null, null,
    'Long run', 'Road', 'Coffee', 'Your distance · every pace welcome',
-   'The week''s long run at your own distance and pace. Coffee together afterwards.',
+   'The week''s long run at your own distance and pace. The location is announced in the WhatsApp group. Coffee together afterwards.',
    '{4:45,6:00,6:30,7:00,open}')
 on conflict (slug) do nothing;
 
@@ -185,8 +185,8 @@ begin
     if week_km <= 0 then continue; end if;
 
     for p in 1..3 loop
-      -- Monday easy, Wednesday track, Sunday long
-      day_off := case p when 1 then 0 when 2 then 2 else 6 end;
+      -- Monday easy, Tuesday track, Sunday long
+      day_off := case p when 1 then 0 when 2 then 1 else 6 end;
 
       -- current week: only seed sessions that have already happened
       if w = n and day_off > extract(isodow from (now() at time zone public.app_tz()))::int - 1 then
@@ -257,7 +257,7 @@ end $$;
 
 -- ---------------------------------------------------------------- rsvps
 --
--- 42 going Wednesday, 58 Sunday.
+-- 42 going to track, 58 to the long run.
 
 do $$
 declare
@@ -267,7 +267,7 @@ declare
 begin
   for v_target in
     select o.id, s.slug,
-           case s.slug when 'wed' then 42 else 58 end as want
+           case s.slug when 'track' then 42 else 58 end as want
     from public.run_occurrence o
     join public.run_series s on s.id = o.series_id
     where o.starts_at > now()
@@ -275,8 +275,8 @@ begin
     limit 2
   loop
     v_n := 0;
-    -- the demo member is in for Wednesday
-    if v_target.slug = 'wed' then
+    -- the demo member is in for track
+    if v_target.slug = 'track' then
       insert into public.rsvp (occurrence_id, member_id, pace_group, state)
       select v_target.id, id, pace_group, 'going' from public.member where member_number = 147
       on conflict do nothing;
@@ -312,9 +312,9 @@ declare
 begin
   for r in
     select * from (values
-      (1, 'Sunday miles along the coast, then the best coffee of the week.', 16200, 345, 'sun', 26, 24, 'photo — sunday long run'),
-      (2, 'Welcome to the four new runners on the track tonight. You all finished every rep.', 6200, 300, 'wed', 74, 41, 'photo — track session'),
-      (3, 'First half marathon distance ever. The 6:30 group stayed with me the whole way.', 21100, 395, 'sun', 194, 63, 'photo — long run finish')
+      (1, 'Sunday miles along the coast, then the best coffee of the week.', 16200, 345, 'long', 26, 24, 'photo — sunday long run'),
+      (2, 'Welcome to the four new runners on the track tonight. You all finished every rep.', 6200, 300, 'track', 74, 41, 'photo — track session'),
+      (3, 'First half marathon distance ever. The 6:30 group stayed with me the whole way.', 21100, 395, 'long', 194, 63, 'photo — long run finish')
     ) as t(n, body, dist, pace_s, slug, hours_ago, kudos, photo)
   loop
     v_who := case r.n when 1 then v_selin when 2 then v_mehmet else v_zeynep end;
@@ -369,7 +369,7 @@ join public.member m on m.email = t.email
 cross join lateral (
   select o.id from public.run_occurrence o
   join public.run_series s on s.id = o.series_id
-  where s.slug = 'wed' and o.starts_at > now()
+  where s.slug = 'track' and o.starts_at > now()
   order by o.starts_at limit 1
 ) o;
 

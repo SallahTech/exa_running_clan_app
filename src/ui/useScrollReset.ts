@@ -11,10 +11,10 @@
 
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
-import type { ScrollView } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 export function useScrollReset() {
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
 
   useFocusEffect(
     useCallback(() => {

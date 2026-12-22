@@ -44,18 +44,18 @@ export function Txt({
   const p = usePalette();
   const resolved = color ?? (faint ? p.faint : muted ? p.muted : p.text);
 
-  const base: TextStyle = {
-    ...type[role],
-    color: resolved,
-    ...(dim !== undefined ? { opacity: dim } : null),
-  };
-
   // The native uppercase style has no Turkish rules and turns i into I, not İ.
   // Uppercase the text ourselves in Turkish; English still uses the style.
-  if (base.textTransform === 'uppercase' && language() === 'tr') {
-    base.textTransform = 'none';
-    children = upperChildren(children);
-  }
+  const typeStyle: TextStyle = type[role];
+  const upperHere = typeStyle.textTransform === 'uppercase' && language() === 'tr';
+  if (upperHere) children = upperChildren(children);
+
+  const base: TextStyle = {
+    ...typeStyle,
+    color: resolved,
+    ...(dim !== undefined ? { opacity: dim } : null),
+    ...(upperHere ? { textTransform: 'none' } : null),
+  };
 
   // Follows Dynamic Type, capped so the fixed-grid stat rows still hold together.
   return (

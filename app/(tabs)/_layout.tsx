@@ -7,7 +7,9 @@
  */
 
 import { Tabs, usePathname, useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
+import { useRef } from 'react';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { RunSheet } from '@/screens/RunSheet';
 import { useClan } from '@/state/ClanProvider';
@@ -28,6 +30,7 @@ export default function TabsLayout() {
   const p = usePalette();
   const router = useRouter();
   const pathname = usePathname();
+  const screens = useRef<ViewInstance | null>(null);
   const { me, closeRun } = useClan();
 
   const items: TabItem[] = TABS.map((tab) => ({
@@ -44,8 +47,10 @@ export default function TabsLayout() {
     <View style={[styles.root, { backgroundColor: p.paper }]}>
       <AppHeader initials={me?.initials ?? '··'} />
 
+      <BlurTargetView ref={screens} style={styles.screens}>
       <Tabs
-        tabBar={() => <TabBar items={items} />}
+        // Ours is drawn over the screens below, so they can scroll behind it.
+        tabBar={() => null}
         screenOptions={{
           headerShown: false,
           animation: 'none',
@@ -58,6 +63,9 @@ export default function TabsLayout() {
         <Tabs.Screen name="feed" options={{ title: t('tab.feed') }} />
         <Tabs.Screen name="you" options={{ title: t('tab.you') }} />
       </Tabs>
+      </BlurTargetView>
+
+      <TabBar items={items} blurTarget={screens} />
 
       {/* Above the tab bar — the sheet covers 80% of the screen, tab bar included. */}
       <RunSheet />
@@ -70,4 +78,5 @@ const styles = StyleSheet.create({
   // clips that; the web renderer counts it as scrollable overflow and gives the
   // whole page a second scrollbar, so clip it here.
   root: { flex: 1, overflow: 'hidden' },
+  screens: { flex: 1 },
 });

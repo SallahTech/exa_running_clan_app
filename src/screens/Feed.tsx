@@ -18,15 +18,18 @@ import { brand, gradients, space } from '@/theme/tokens';
 import { InitialsSquare } from '@/ui/Avatar';
 import { Gradient } from '@/ui/Gradient';
 import { ScreenIn, StatBlock } from '@/ui/Layout';
+import { MoreButton } from '@/ui/MoreButton';
 import { Photo } from '@/ui/Photo';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { Txt } from '@/ui/Txt';
 import { t } from '@/i18n';
 
 export function FeedScreen() {
   const p = usePalette();
   const router = useRouter();
-  const { feed, toggleKudos, refresh } = useClan();
+  const { me, feed, toggleKudos, refresh } = useClan();
   const scroller = useScrollReset();
+  const tabBarSpace = useTabBarSpace();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -39,7 +42,7 @@ export function FeedScreen() {
     <ScrollView
       ref={scroller}
       style={{ backgroundColor: p.paper }}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={{ paddingBottom: space.block + tabBarSpace }}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={brand.accent} />
@@ -65,6 +68,8 @@ export function FeedScreen() {
           <Post
             key={post.id}
             post={post}
+            mine={post.author_id === me?.id}
+            onChanged={() => void refresh()}
             onKudos={() => toggleKudos(post.id)}
             onComments={() => router.push(`/post/${post.id}`)}
           />
@@ -84,10 +89,14 @@ export function FeedScreen() {
 
 function Post({
   post,
+  mine,
+  onChanged,
   onKudos,
   onComments,
 }: {
   post: FeedPost;
+  mine: boolean;
+  onChanged: () => void;
   onKudos: () => void;
   onComments: () => void;
 }) {
@@ -104,6 +113,15 @@ function Post({
             {post.run_label ? ` · ${post.run_label}` : ''}
           </Txt>
         </View>
+        <MoreButton
+          kind="post"
+          id={post.id}
+          authorId={post.author_id}
+          author={post.author}
+          mine={mine}
+          photos={post.photos}
+          onChanged={onChanged}
+        />
       </View>
 
       {post.photos.length > 0 ? (
@@ -167,7 +185,6 @@ function KudosButton({ on, onPress }: { on: boolean; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: space.block },
   head: {
     paddingHorizontal: space.gutter,
     paddingTop: 16,
