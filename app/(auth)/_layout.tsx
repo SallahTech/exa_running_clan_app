@@ -6,6 +6,9 @@
 
 import { Stack } from 'expo-router';
 
+// Without this the router opens the group on its shortest-named screen, `done`.
+export const unstable_settings = { anchor: 'welcome' };
+
 export default function AuthLayout() {
   return (
     <Stack
