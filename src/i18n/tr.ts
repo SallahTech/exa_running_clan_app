@@ -17,6 +17,14 @@ export const tr: Record<keyof typeof en, string> = {
   'auth.email': 'E-posta', 'auth.password': 'Şifre', 'auth.emailInvalid': 'Geçerli bir e-posta adresi gir',
   'auth.showPassword': 'Şifreyi göster', 'auth.hidePassword': 'Şifreyi gizle', 'auth.show': 'Göster', 'auth.hide': 'Gizle',
   'auth.offline': 'Bağlantı yok. İnternete bağlanınca tekrar dene.',
+  'more.label': '{name} adlı üyeyi bildir veya engelle', 'more.labelMine': 'Bunu sil', 'more.report': 'Bildir', 'more.reportTitle': 'Bunu bildir?', 'more.reportBody': 'Bir koşu lideri inceler ve gerekirse kaldırır. Yazan kişiye kimin bildirdiği söylenmez.',
+  'more.reported': 'Bildirildi. Bir lider inceleyecek.', 'more.block': 'Engelle', 'more.blockName': 'Engelle: {name}', 'more.blockTitle': '{name} engellensin mi?', 'more.blockBody': 'Birbirinizin gönderilerini, yorumlarını ve koşu sohbetini görmezsiniz. Ayarlar’dan geri alabilirsin.', 'more.blocked': 'Engellendi',
+  'more.delete': 'Sil', 'more.deleteTitle': 'Bu silinsin mi?', 'more.deleteBody': 'Geri alınamaz.', 'more.deleted': 'Silindi', 'more.failed': 'Olmadı. Tekrar dene.', 'more.loadFailed': 'Yüklenemedi. Geri dönüp tekrar dene.',
+  'blocked.title': 'Engellenen üyeler', 'blocked.empty': 'Kimseyi engellemedin.', 'blocked.unblock': 'Engeli kaldır',
+  'reports.title': 'Bildirilen içerik', 'reports.empty': 'İncelenecek bir şey yok.', 'reports.post': 'Gönderi', 'reports.comment': 'Yorum', 'reports.message': 'Koşu sohbeti', 'reports.count': 'Bildirim: {n}', 'reports.keep': 'Kalsın', 'reports.remove': 'Kaldır', 'reports.removeTitle': 'Bu kaldırılsın mı?', 'reports.removeBody': 'Artık gruptan kimse görmez.',
+  'settings.safety': 'Güvenlik ve gizlilik', 'settings.rules': 'Topluluk kuralları', 'settings.privacy': 'Gizlilik politikası', 'settings.delete': 'Hesabı sil', 'settings.deleting': 'Siliniyor…', 'settings.deleteTitle': 'Hesabın silinsin mi?', 'settings.deleteBody': 'Profilin, koşuların, gönderilerin, yorumların ve fotoğrafların kalıcı olarak silinir. Geri alınamaz.', 'settings.deleteFailed': 'Hesabın silinemedi. Bağlantını kontrol edip tekrar dene.',
+  'reg.agree': 'Katılarak şunları kabul edersin:', 'reg.and': 've',
+  'auth.serverError': 'Bizim tarafımızda bir sorun oluştu. Birkaç dakika sonra tekrar dene.',
 
   'signin.headline': 'Tekrar\nhoş geldin.', 'signin.sub': 'Haftada iki koşu ve sıradaki seni bekliyor.',
   'signin.passwordMissing': 'Şifreni gir', 'signin.forgotNeedsEmail': 'Önce e-postanı gir, sıfırlama bağlantısı gönderelim',
@@ -33,13 +41,13 @@ export const tr: Record<keyof typeof en, string> = {
   'reg.ownPaceHint': 'Rahat ettiğin hızda', 'reg.minKm': 'dk/km', 'reg.minKmLabel': 'Kilometrede {pace} dakika',
   'reg.ownPaceLabel': 'Serbest tempo, rahat ettiğin hızda',
   'reg.runsTitle': 'Hangi koşulara\ngeliyorsun?', 'reg.runsSub': 'Genelde katıldığın koşuları seç. İstediğin zaman ikisine de gelebilirsin.',
-  'reg.wed': 'ÇAR', 'reg.sun': 'PAZ', 'reg.wedLabel': 'Trackday', 'reg.sunLabel': 'Uzun koşu',
+  'reg.track': 'PİST', 'reg.long': 'UZUN KOŞU', 'reg.trackLabel': 'İnterval, kendi programın', 'reg.longLabel': 'Pazar sabahı, kendi mesafen',
   'reg.continue': 'Devam', 'reg.submit': 'Gruba katıl', 'reg.busy': 'Katılıyor…',
   'reg.emailTaken': 'Bu e-posta zaten kayıtlı. Giriş yap.', 'reg.passwordRejected': 'Bu şifre kabul edilmedi. Daha uzun bir şifre dene.',
 
   'done.kicker': 'Üye #{n} · aramıza hoş geldin', 'done.headline': '{day}\ngörüşürüz,\n{name}.', 'done.runner': 'koşucu',
   'done.runLine': '{title}, {time}. {place}. {pace}', 'done.ownPace': 'Rahat ettiğin tempoda koş.', 'done.lookFor': '{pace} grubunu ara.',
-  'done.paceGroup': 'Tempo grubu', 'done.going': '{day} gelenler', 'done.open': 'Uygulamayı aç', 'done.dayFallback': 'Çarşamba',
+  'done.paceGroup': 'Tempo grubu', 'done.going': '{day} gelenler', 'done.open': 'Uygulamayı aç', 'done.dayFallback': 'Pazar',
   'done.confirmKicker': 'Son bir adım', 'done.confirmTitle': 'E-postanı\nkontrol et.',
   'done.confirmBody': '{email} adresine bir onay bağlantısı gönderdik. Bağlantıya dokun, sonra giriş yap.', 'done.toSignIn': 'Giriş ekranına git',
 
@@ -54,7 +62,7 @@ export const tr: Record<keyof typeof en, string> = {
   'run.isCancelled': 'Bu koşu iptal edildi', 'run.changedBanner': 'Bu koşuda değişiklik var', 'run.details': '{title} ayrıntıları', 'run.detailsFallback': 'Koşu ayrıntıları',
   'run.meet': 'Buluşma', 'run.distance': 'Mesafe', 'run.surface': 'Zemin', 'run.afterLabel': 'Sonrası', 'run.pickPace': 'Tempo grubunu seç', 'run.chat': 'Koşu sohbeti', 'run.pinned': 'Sabitlendi',
   'run.messagePlaceholder': 'Gruba yaz', 'run.send': 'Gönder', 'run.sendLabel': 'Mesajı gönder', 'run.moreRunners': '{n} koşucu daha göster',
-  'run.addCalendar': 'Takvime ekle', 'run.manage': 'Bu koşuyu yönet', 'run.meetMap': 'Buluşma · yol tarifi için dokun', 'run.meetMapLabel': 'Buluşma noktası: {place}. Haritada açılır.', 'run.mapPlaceholder': 'harita — {place}',
+  'run.addCalendar': 'Takvime ekle', 'run.manage': 'Bu koşuyu yönet', 'run.whatsapp': 'WhatsApp grubunu aç', 'run.directions': 'Yol tarifi al', 'run.meetMap': 'Buluşma · yol tarifi için dokun', 'run.meetMapLabel': 'Buluşma noktası: {place}. Haritada açılır.', 'run.mapPlaceholder': 'harita — {place}',
 
   'home.next': 'Sıradaki koşu · {day} {time}', 'home.startsIn': '{d} gün {h} saat {m} dakika sonra başlıyor',
   'home.days': 'Gün', 'home.hrs': 'Saat', 'home.min': 'Dk', 'home.sec': 'Sn',
@@ -87,6 +95,7 @@ export const tr: Record<keyof typeof en, string> = {
 
   'you.since': 'Üye #{n} · kayıt: {date}', 'you.paceGroup': 'Tempo grubu', 'you.clanRuns': 'Grup koşusu', 'you.kmYear': '{year} KM', 'you.minKm': 'dk/km', 'you.paceHelp': 'İstediğin zaman değiştir ya da Serbest’i seçip rahat ettiğin hızda koş. Kimse yalnız bitirmez.',
   'you.emergency': 'Acil durum kişisi', 'you.added': 'Eklendi', 'you.kit': 'Grup kıyafeti', 'you.notifications': 'Bildirimler', 'you.runDayChat': 'Koşu günü + yorumlar', 'you.runDay': 'Koşu günü', 'you.chat': 'Yorumlar', 'you.off': 'Kapalı', 'you.appearance': 'Görünüm', 'you.language': 'Dil',
+  'you.whatsapp': 'WhatsApp grubu', 'you.join': 'Katıl', 'you.instagram': 'Instagram',
 
   'settings.member': 'Üye #{n}', 'settings.title': 'Ayarlar', 'settings.appearance': 'Görünüm', 'settings.dark': 'Koyu', 'settings.light': 'Açık', 'settings.system': 'Sistem', 'settings.appearanceHelp': 'Sistem, telefonunun ayarını izler. Grubun kırmızısı değişmez.',
   'settings.language': 'Dil', 'settings.langSystem': 'Telefon', 'settings.langHelp': 'Telefon seçeneği, telefonunun dilini izler. Koşu bilgileri liderlerin yazdığı gibi görünür.',
@@ -98,7 +107,7 @@ export const tr: Record<keyof typeof en, string> = {
 
   'manage.kicker': 'Lider araçları', 'manage.date': 'Bu tarih', 'manage.onTrack': 'Yapılacak', 'manage.statusChanged': 'Değişti', 'manage.statusCancelled': 'İptal', 'manage.notice': 'Koşuculara duyuru', 'manage.noticePlaceholder': 'Fırtına bekleniyor, bu yüzden kafeden başlıyoruz.',
   'manage.meetDate': 'Buluşma noktası, yalnızca bu tarih', 'manage.meetDateHelp': 'Her zamanki nokta için boş bırak.', 'manage.saveDate': 'Kaydet ve koşuculara bildir', 'manage.busy': 'Kaydediliyor…', 'manage.savedDate': 'Koşu güncellendi', 'manage.failed': 'Kaydedilemedi. Bağlantını kontrol edip tekrar dene.',
-  'manage.weekly': 'Her hafta', 'manage.weeklyHelp': 'Saati değiştirmek yaklaşan tüm tarihleri taşır. Katılmış olanlar listede kalır.', 'manage.name': 'Koşunun adı', 'manage.time': 'Başlangıç saati · 24 saat', 'manage.timeError': '24 saat biçimi kullan, örneğin 19:00', 'manage.place': 'Buluşma noktası', 'manage.placeError': 'Buluşma noktası gir', 'manage.nameError': 'Bir ad gir',
+  'manage.weekly': 'Her hafta', 'manage.weeklyHelp': 'Günü ya da saati değiştirmek yaklaşan tüm tarihleri taşır. Katılmış olanlar listede kalır.', 'manage.name': 'Koşunun adı', 'manage.day': 'Gün', 'manage.dayShort': 'PZT,SAL,ÇAR,PER,CUM,CMT,PAZ', 'manage.time': 'Başlangıç saati · 24 saat', 'manage.timeError': '24 saat biçimi kullan, örneğin 19:00', 'manage.place': 'Buluşma noktası', 'manage.placeError': 'Buluşma noktası gir', 'manage.nameError': 'Bir ad gir',
   'manage.location': 'Harita konumu', 'manage.locationHelp': 'Koordinat (35.33, 33.31) ya da tam Google Maps bağlantısı yapıştır. Harita istemiyorsan boş bırak.', 'manage.locationError': 'Burada koordinat yok. Google Haritalar’da noktaya basılı tutup sayıları kopyala.', 'manage.after': 'Koşudan sonra', 'manage.description': 'Açıklama', 'manage.saveWeekly': 'Haftalık bilgileri kaydet', 'manage.savedWeekly': 'Haftalık bilgiler kaydedildi',
   'manage.contacts': 'Acil durum kişileri', 'manage.contactsHelp': 'Bu tarihe gelen herkes. Bu bilgileri gizli tut.', 'manage.noContact': 'Kişi eklenmemiş', 'manage.nobody': 'Henüz kimse katılmadı.', 'manage.callLabel': '{name} kişisini ara', 'manage.notAllowed': 'Koşuları yalnızca liderler yönetebilir.', 'manage.contactsFailed': 'Kişiler yüklenemedi',
 

@@ -16,10 +16,12 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  type ScrollViewInstance,
   View,
 } from 'react-native';
 
 import { dayFull, timeOfDay } from '@/data/format';
+import { openWhatsApp } from '@/data/links';
 import { addRunToCalendar } from '@/data/calendar';
 import { paceShort, type RunSummary } from '@/data/types';
 import { useClan } from '@/state/ClanProvider';
@@ -29,6 +31,7 @@ import { InitialsSquare } from '@/ui/Avatar';
 import { BottomSheet } from '@/ui/BottomSheet';
 import { PrimaryButton, SecondaryButton } from '@/ui/Button';
 import { MeetMap } from '@/ui/MeetMap';
+import { MoreButton } from '@/ui/MoreButton';
 import { PaceSelector } from '@/ui/Segmented';
 import { Txt } from '@/ui/Txt';
 import { t, upper } from '@/i18n';
@@ -38,7 +41,7 @@ const ROSTER_PREVIEW = 15;
 export function RunSheet() {
   const p = usePalette();
   const router = useRouter();
-  const { openRunId, runDetail, runs, closeRun, pace, setPace, toggleRsvp, sendMessage, isLeader } = useClan();
+  const { me, openRun, refresh, openRunId, runDetail, runs, closeRun, pace, setPace, toggleRsvp, sendMessage, isLeader } = useClan();
   const [draft, setDraft] = useState('');
 
   // The list row already has everything the header needs, so the sheet opens with
@@ -52,7 +55,7 @@ export function RunSheet() {
   // The sheet is reused across runs, so its scroll offset survives a close and
   // reopen — and on web the browser also scrolls the freshly focused content
   // into view. Either way it must open on the title, not halfway down.
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
   useEffect(() => {
     if (openRunId) scroller.current?.scrollTo({ y: 0, animated: false });
   }, [openRunId]);
@@ -152,8 +155,13 @@ export function RunSheet() {
               </View>
             </View>
 
+            {/* No fixed spot means the place is announced in the group, so lead there. */}
             <View style={styles.map}>
-              <MeetMap lat={run.meet_lat} lng={run.meet_lng} label={run.meet_point} height={130} />
+              {run.meet_lat !== null && run.meet_lng !== null ? (
+                <MeetMap lat={run.meet_lat} lng={run.meet_lng} label={run.meet_point} height={130} />
+              ) : (
+                <SecondaryButton label={t('run.whatsapp')} onPress={openWhatsApp} />
+              )}
             </View>
 
             <View style={styles.facts}>
@@ -209,10 +217,23 @@ export function RunSheet() {
               </Txt>
               {(runDetail?.messages ?? []).map((m) => (
                 <View key={m.id} style={styles.message}>
+                  <View style={styles.messageHead}>
                   <Txt role="listTitle12">
                     {m.author}
                     {m.pinned ? ` · ${t('run.pinned')}` : ''}
                   </Txt>
+                  <MoreButton
+                    kind="message"
+                    id={m.id}
+                    authorId={m.author_id}
+                    author={m.author}
+                    mine={m.author_id === me?.id}
+                    onChanged={() => {
+                      openRun(run.occurrence_id);
+                      void refresh();
+                    }}
+                  />
+                  </View>
                   <Txt role="appMeta" muted style={styles.messageBody}>
                     {m.body}
                   </Txt>
@@ -303,6 +324,7 @@ const styles = StyleSheet.create({
   chat: { paddingHorizontal: space.gutter, paddingTop: 28, paddingBottom: 20 },
   chatTitle: { marginBottom: 12 },
   message: { paddingBottom: 14 },
+  messageHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   messageBody: { marginTop: 3 },
 
   composer: { flexDirection: 'row', gap: 4, marginTop: 4 },

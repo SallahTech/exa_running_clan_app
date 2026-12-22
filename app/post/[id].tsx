@@ -13,6 +13,7 @@ import { useClan } from '@/state/ClanProvider';
 import { usePalette } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 import { InitialsSquare } from '@/ui/Avatar';
+import { MoreButton } from '@/ui/MoreButton';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { useToast } from '@/ui/Toast';
 import { Txt } from '@/ui/Txt';
@@ -103,6 +104,18 @@ export default function PostComments() {
                   <Txt role="appMeta" muted>
                     {relativeTime(c.created_at)}
                   </Txt>
+                  <View style={styles.fill} />
+                  <MoreButton
+                    kind="comment"
+                    id={c.id}
+                    authorId={c.author_id}
+                    author={c.author}
+                    mine={c.is_mine}
+                    onChanged={() => {
+                      void load();
+                      void refresh();
+                    }}
+                  />
                 </View>
                 <Txt role="appBody">{c.body}</Txt>
               </View>
@@ -147,7 +160,8 @@ const styles = StyleSheet.create({
   postBody: { marginTop: 6 },
   comment: { flexDirection: 'row', gap: 12, marginBottom: 18 },
   commentText: { flex: 1, gap: 3 },
-  commentHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  commentHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fill: { flex: 1 },
   author: { flexShrink: 1 },
   composer: {
     flexDirection: 'row',

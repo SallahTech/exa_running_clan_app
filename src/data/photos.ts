@@ -149,3 +149,26 @@ export async function uploadPostPhoto(
     height: output.height ?? photo.height,
   };
 }
+
+export async function removePhotos(paths: string[]): Promise<void> {
+  const real = paths.filter((x) => !isPlaceholder(x));
+  if (real.length === 0) return;
+  const { error } = await supabase.storage.from(BUCKET).remove(real);
+  if (error) throw new Error(error.message);
+}
+
+/** Every photo a member uploaded. Run before their account goes, while they may still delete. */
+export async function removeAllPhotos(memberId: string): Promise<void> {
+  const folder = `posts/${memberId}`;
+  for (;;) {
+    const { data, error } = await supabase.storage.from(BUCKET).list(folder, { limit: 100 });
+    if (error) throw new Error(error.message);
+    if (!data?.length) return;
+    const { data: gone, error: failed } = await supabase.storage
+      .from(BUCKET)
+      .remove(data.map((f) => `${folder}/${f.name}`));
+    if (failed) throw new Error(failed.message);
+    // Nothing removed means the next pass would list the same files forever.
+    if (!gone?.length) throw new Error('photos not removed');
+  }
+}

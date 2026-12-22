@@ -25,6 +25,7 @@ import { PACE_GROUPS, type PaceGroup } from '@/data/types';
 import { useAuth } from '@/state/AuthProvider';
 import { brand, motion } from '@/theme/tokens';
 import { PrimaryButton } from '@/ui/Button';
+import { openPrivacy, openRules } from '@/data/links';
 import { Field } from '@/ui/Field';
 import { Txt } from '@/ui/Txt';
 import { useReducedMotion } from '@/ui/useReducedMotion';
@@ -33,10 +34,10 @@ import { t } from '@/i18n';
 
 const LOGO = require('../../assets/exa-logo.png');
 
-/** Typical turnout per group, shown as "N runners". */
+/** Named by run, not weekday: the track run changes day with the season. */
 const DAYS = [
-  { id: 'wed' as const, day: 'reg.wed' as const, label: 'reg.wedLabel' as const },
-  { id: 'sun' as const, day: 'reg.sun' as const, label: 'reg.sunLabel' as const },
+  { id: 'track' as const, day: 'reg.track' as const, label: 'reg.trackLabel' as const },
+  { id: 'long' as const, day: 'reg.long' as const, label: 'reg.longLabel' as const },
 ];
 
 export default function Register() {
@@ -48,7 +49,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pace, setPace] = useState<PaceGroup | null>(null);
-  const [days, setDays] = useState({ wed: true, sun: true });
+  const [days, setDays] = useState({ track: true, long: true });
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [busy, setBusy] = useState(false);
 
@@ -291,6 +292,18 @@ export default function Register() {
                     />
                   ))}
                 </View>
+
+                <Txt role="micro115" color="#8d8d92" style={styles.helper}>
+                  {t('reg.agree')}{' '}
+                  <Txt role="micro115" color="#f2f2f4" onPress={openRules} accessibilityRole="link">
+                    {t('settings.rules')}
+                  </Txt>{' '}
+                  {t('reg.and')}{' '}
+                  <Txt role="micro115" color="#f2f2f4" onPress={openPrivacy} accessibilityRole="link">
+                    {t('settings.privacy')}
+                  </Txt>
+                  .
+                </Txt>
 
                 {errors.form ? (
                   <Txt role="micro" color={brand.accentOnDark} style={styles.helper}>

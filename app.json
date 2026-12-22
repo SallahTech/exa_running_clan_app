@@ -10,7 +10,10 @@
     "backgroundColor": "#000000",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "cy.exaclan.app"
+      "bundleIdentifier": "cy.exaclan.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "cy.exaclan.app",
@@ -24,7 +27,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "single"
     },
     "plugins": [
       "expo-router",
@@ -36,7 +40,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Exa Running Clan uses your photos so you can share a picture with a post.",
-          "cameraPermission": "Exa Running Clan uses your camera so you can take a picture for a post."
+          "cameraPermission": "Exa Running Clan uses your camera so you can take a picture for a post.",
+          "microphonePermission": false
         }
       ],
       [

@@ -18,6 +18,7 @@ import { brand, space } from '@/theme/tokens';
 import { SecondaryButton, StateChip } from '@/ui/Button';
 import { ScreenIn } from '@/ui/Layout';
 import { Segmented } from '@/ui/Segmented';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { Txt } from '@/ui/Txt';
 import { t } from '@/i18n';
 import * as api from '@/data/api';
@@ -30,6 +31,7 @@ export function RunsScreen() {
   const { runs, races, openRun, refresh, toggleRace, isLeader } = useClan();
   const [tab, setTab] = useState<Tab>('weekly');
   const scroller = useScrollReset();
+  const tabBarSpace = useTabBarSpace();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -42,7 +44,7 @@ export function RunsScreen() {
     <ScrollView
       ref={scroller}
       style={{ backgroundColor: p.paper }}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={{ paddingBottom: space.block + tabBarSpace }}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={brand.accent} />
@@ -226,7 +228,6 @@ function RaceRow({
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: space.block },
   head: { paddingHorizontal: space.gutter, paddingTop: 16, paddingBottom: 20 },
   subtitle: { marginTop: 8 },
   segmentWrap: { paddingHorizontal: space.gutter, marginBottom: 16 },

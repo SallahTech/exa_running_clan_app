@@ -23,6 +23,7 @@ import { ChallengeBar } from '@/ui/Charts';
 import { Gradient } from '@/ui/Gradient';
 import { ScreenIn, SectionHeader, StatBlock } from '@/ui/Layout';
 import { Photo } from '@/ui/Photo';
+import { useTabBarSpace } from '@/ui/TabBar';
 import { Txt } from '@/ui/Txt';
 import { t } from '@/i18n';
 
@@ -33,6 +34,7 @@ export function HomeScreen() {
   const { runs, nextRun, stats, challenge, me, pace, toggleRsvp, openRun, refresh } = useClan();
   const router = useRouter();
   const scroller = useScrollReset();
+  const tabBarSpace = useTabBarSpace();
   const [refreshing, setRefreshing] = useState(false);
   const dayLetters = t('home.dayLetters').split(',');
   const dayNames = t('home.dayNames').split(',');
@@ -48,7 +50,7 @@ export function HomeScreen() {
     <ScrollView
       ref={scroller}
       style={{ backgroundColor: p.paper }}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={{ paddingBottom: space.block + tabBarSpace }}
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={brand.accent} />
@@ -286,7 +288,6 @@ function RunRow({ run, onPress }: { run: RunSummary; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingBottom: space.block },
 
   hero: { minHeight: 430, justifyContent: 'flex-end', overflow: 'hidden' },
   heroBody: { padding: space.gutter, paddingTop: 48 },
