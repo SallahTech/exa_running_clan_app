@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as api from '@/data/api';
 import { dayFull, timeOfDay } from '@/data/format';
-import type { OccurrenceStatus, RunContact } from '@/data/types';
+import type { OccurrenceStatus, RunContact, RunText } from '@/data/types';
 import { t } from '@/i18n';
 import { useClan } from '@/state/ClanProvider';
 import { usePalette } from '@/theme/ThemeProvider';
@@ -25,6 +25,13 @@ import { useToast } from '@/ui/Toast';
 import { Txt } from '@/ui/Txt';
 
 const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/;
+
+const TURKISH_FIELDS = [
+  { field: 'title', label: 'manage.name' },
+  { field: 'meet_point', label: 'manage.place' },
+  { field: 'after_label', label: 'manage.after' },
+  { field: 'description', label: 'manage.description' },
+] as const;
 
 /** Reads "35.33, 33.31" or the @lat,lng / q=lat,lng in a full Google Maps link. */
 export function parseLocation(input: string): { lat: number; lng: number } | null {
@@ -55,6 +62,7 @@ export default function ManageRun() {
   const [location, setLocation] = useState('');
   const [after, setAfter] = useState('');
   const [description, setDescription] = useState('');
+  const [tr, setTr] = useState<Partial<RunText>>({});
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [busyWeekly, setBusyWeekly] = useState(false);
 
@@ -76,6 +84,7 @@ export default function ManageRun() {
         setLocation(s.meet_lat !== null ? `${s.meet_lat}, ${s.meet_lng}` : '');
         setAfter(s.after_label);
         setDescription(s.description);
+        setTr(s.tr ?? {});
       })
       .catch(() => toast.show(t('manage.failed')));
     api
@@ -132,6 +141,7 @@ export default function ManageRun() {
         lng: coords?.lng ?? null,
         after,
         description,
+        tr,
       });
       await refresh();
       toast.show(t('manage.savedWeekly'), 'info');
@@ -227,6 +237,22 @@ export default function ManageRun() {
             />
             <FormField label={t('manage.after')} value={after} onChangeText={setAfter} />
             <FormField label={t('manage.description')} value={description} onChangeText={setDescription} multiline />
+
+            <Txt role="appLabel" muted style={styles.turkish}>
+              {t('manage.turkish')}
+            </Txt>
+            <Txt role="appMeta" muted style={styles.help}>
+              {t('manage.turkishHelp')}
+            </Txt>
+            {TURKISH_FIELDS.map(({ field, label }) => (
+              <FormField
+                key={field}
+                label={`${t(label)} (TR)`}
+                value={tr[field] ?? ''}
+                onChangeText={(text) => setTr((now) => ({ ...now, [field]: text }))}
+                multiline={field === 'description'}
+              />
+            ))}
             <SecondaryButton
               label={busyWeekly ? t('manage.busy') : t('manage.saveWeekly')}
               onPress={saveWeekly}
@@ -281,6 +307,7 @@ const styles = StyleSheet.create({
   control: { marginBottom: 18 },
   section: { marginTop: space.block, marginBottom: 8 },
   help: { marginBottom: 16 },
+  turkish: { marginTop: 10, marginBottom: 6 },
   contact: {
     minHeight: 56,
     paddingVertical: 10,

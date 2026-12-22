@@ -44,7 +44,7 @@ psql "$DATABASE_URL" -f supabase/seed.sql
 ```
 
 Or paste the files into the SQL editor in order:
-`0001_schema.sql` to `0008_safety.sql` in order, then `seed.sql`.
+`0001_schema.sql` to `0009_run_translations.sql` in order, then `seed.sql`.
 
 The seed creates the two run series, an invented 120-strong roster, twelve weeks
 of activity history, RSVPs, feed posts, run chat and a clan challenge. Their start
