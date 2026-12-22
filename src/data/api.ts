@@ -22,6 +22,7 @@ import type {
   PostComment,
   RunContact,
   RunSummary,
+  RunText,
   RsvpState,
   SeriesDetails,
 } from './types';
@@ -238,10 +239,17 @@ export function resolveReport(kind: ContentKind, id: string, remove: boolean): P
   return rpc('api_resolve_report', { p_kind: kind, p_id: id, p_remove: remove });
 }
 
+/** Every weekly run, with its Turkish text. */
+export async function getAllSeries(): Promise<SeriesDetails[]> {
+  const { data, error } = await supabase.from('run_series').select('*');
+  if (error) throw new Error(error.message);
+  return data as SeriesDetails[];
+}
+
 export async function getSeries(seriesId: string): Promise<SeriesDetails> {
   const { data, error } = await supabase
     .from('run_series')
-    .select('id, title, weekday, start_time, meet_point_name, meet_lat, meet_lng, after_label, description')
+    .select('*')
     .eq('id', seriesId)
     .single();
   if (error) throw new Error(error.message);
@@ -274,7 +282,7 @@ export function manageOccurrence(input: {
   });
 }
 
-export function updateSeries(input: {
+export async function updateSeries(input: {
   seriesId: string;
   title: string;
   weekday: number;
@@ -284,7 +292,10 @@ export function updateSeries(input: {
   lng: number | null;
   after: string;
   description: string;
+  tr: Partial<RunText>;
 }): Promise<{ ok: boolean }> {
+  const { error } = await supabase.from('run_series').update({ tr: input.tr }).eq('id', input.seriesId);
+  if (error) throw new Error(error.message);
   return rpc('api_update_series', {
     p_series: input.seriesId,
     p_title: input.title,

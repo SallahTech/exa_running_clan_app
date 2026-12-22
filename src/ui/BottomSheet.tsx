@@ -7,16 +7,19 @@
  * cubic-bezier(.2,.85,.25,1), with the scrim fading over 300ms.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
   Dimensions,
   Easing,
+  Keyboard,
   PanResponder,
+  Platform,
   Pressable,
   StyleSheet,
   View,
+  type ViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -32,7 +35,7 @@ export interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
-  /** Sticky footer — the RSVP button. Sits outside the scroll area. */
+  /** Sticky footer — the RSVP button. Sits outside the scroll area, and steps aside while typing. */
   footer?: React.ReactNode;
   accessibilityLabel?: string;
 }
@@ -72,6 +75,33 @@ export function BottomSheet({
     return () => sub.remove();
   }, [open, onClose]);
 
+  // KeyboardAvoidingView compares its position inside the sheet with the keyboard's
+  // position on screen, so it lifts far too little here. Measure the overlap instead.
+  const root = useRef<ViewInstance>(null);
+  const [keyboard, setKeyboard] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    const ios = Platform.OS === 'ios';
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
+      root.current?.measureInWindow((_x, y, _w, h) => {
+        const { screenY, height: keys } = e.endCoordinates;
+        Keyboard.scheduleLayoutAnimation(e);
+        // iOS reports 0 for screenY when "Prefer Cross-Fade Transitions" is on.
+        setKeyboard(screenY > 0 ? Math.max(0, y + h - screenY) : keys);
+      });
+    });
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', (e) => {
+      if (e) Keyboard.scheduleLayoutAnimation(e);
+      setKeyboard(0);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+      Keyboard.dismiss();
+      setKeyboard(0);
+    };
+  }, [open]);
+
   const pan = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
@@ -105,6 +135,7 @@ export function BottomSheet({
 
   return (
     <View
+      ref={root}
       style={StyleSheet.absoluteFill}
       pointerEvents={open ? 'auto' : 'none'}
       accessibilityViewIsModal={open}
@@ -124,7 +155,7 @@ export function BottomSheet({
         accessibilityLabel={accessibilityLabel}
         style={[
           styles.sheet,
-          { height, backgroundColor: p.sheet, transform: [{ translateY }] },
+          { height, paddingBottom: keyboard, backgroundColor: p.sheet, transform: [{ translateY }] },
         ]}
       >
         <View {...pan.panHandlers}>
@@ -140,7 +171,7 @@ export function BottomSheet({
 
         <View style={styles.body}>{children}</View>
 
-        {footer ? (
+        {footer && keyboard === 0 ? (
           <View style={{ paddingBottom: Math.max(insets.bottom - 8, 0) }}>
             {footer}
           </View>

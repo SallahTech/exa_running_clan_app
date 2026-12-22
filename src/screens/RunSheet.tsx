@@ -10,12 +10,11 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
+  type TextInputInstance,
   type ScrollViewInstance,
   View,
 } from 'react-native';
@@ -60,6 +59,13 @@ export function RunSheet() {
     if (openRunId) scroller.current?.scrollTo({ y: 0, animated: false });
   }, [openRunId]);
 
+  // The composer is the last thing in the sheet, so while it has focus the end is
+  // where to be: when the keyboard shrinks the sheet, and when a message arrives.
+  const input = useRef<TextInputInstance>(null);
+  const keepComposerInView = () => {
+    if (input.current?.isFocused()) scroller.current?.scrollToEnd({ animated: true });
+  };
+
   // Forty initials would push the chat off the sheet. You first, then two rows.
   const [rosterOpen, setRosterOpen] = useState(false);
   useEffect(() => setRosterOpen(false), [openRunId]);
@@ -102,178 +108,178 @@ export function RunSheet() {
       }
     >
       {run ? (
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        <ScrollView
+          ref={scroller}
+          onLayout={keepComposerInView}
+          onContentSizeChange={keepComposerInView}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
         >
-          <ScrollView
-            ref={scroller}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scroll}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="interactive"
-          >
-            <View style={styles.head}>
-              <Txt role="appLabel" color={p.accentText}>
-                {dayFull(run.starts_at)} · {timeOfDay(run.starts_at)}
-              </Txt>
-              <Txt role="sheetTitle" style={styles.title}>
-                {run.title}
-              </Txt>
-              <Txt role="appBody" muted style={styles.desc}>
-                {run.description}
-              </Txt>
-              {changed || run.override_notes ? (
-                <View style={[styles.banner, { borderLeftColor: brand.accent, backgroundColor: p.raised }]}>
-                  {changed ? (
-                    <Txt role="appMetaBold">
-                      {t(cancelled ? 'run.isCancelled' : 'run.changedBanner')}
-                    </Txt>
-                  ) : null}
-                  {run.override_notes ? <Txt role="appMeta">{run.override_notes}</Txt> : null}
-                </View>
-              ) : null}
-
-              <View style={styles.actions}>
-                {!cancelled ? (
-                  <SecondaryButton
-                    label={t('run.addCalendar')}
-                    onPress={() => addRunToCalendar(run as RunSummary)}
-                    style={styles.action}
-                  />
-                ) : null}
-                {isLeader ? (
-                  <SecondaryButton
-                    label={t('run.manage')}
-                    onPress={() => {
-                      closeRun();
-                      router.push({ pathname: '/manage-run', params: { id: run.occurrence_id } });
-                    }}
-                    style={styles.action}
-                  />
-                ) : null}
-              </View>
-            </View>
-
-            {/* No fixed spot means the place is announced in the group, so lead there. */}
-            <View style={styles.map}>
-              {run.meet_lat !== null && run.meet_lng !== null ? (
-                <MeetMap lat={run.meet_lat} lng={run.meet_lng} label={run.meet_point} height={130} />
-              ) : (
-                <SecondaryButton label={t('run.whatsapp')} onPress={openWhatsApp} />
-              )}
-            </View>
-
-            <View style={styles.facts}>
-              <Fact label={t('run.meet')} value={run.meet_point} />
-              <Fact label={t('run.distance')} value={run.distance_label} />
-              <Fact label={t('run.surface')} value={run.surface} />
-              <Fact label={t('run.afterLabel')} value={run.after_label} />
-            </View>
-
-            <View style={styles.section}>
-              <Txt role="section" style={styles.sectionTitle}>
-                {t('run.pickPace')}
-              </Txt>
-              <PaceSelector
-                value={pace}
-                onChange={setPace}
-                counts={run.pace_group_counts}
-              />
-            </View>
-
-            <View style={styles.section}>
-              <Txt role="section" style={styles.sectionTitle}>
-                {t('run.going', { n: run.going_count })}
-              </Txt>
-              <View style={styles.roster}>
-                {visibleRoster.map((m) => (
-                  <InitialsSquare
-                    key={m.member_id}
-                    initials={m.is_me ? upper(t('compose.you')) : m.initials}
-                    size={36}
-                    me={m.is_me}
-                  />
-                ))}
-                {hiddenCount > 0 ? (
-                  <Pressable
-                    onPress={() => setRosterOpen(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('run.moreRunners', { n: hiddenCount })}
-                    style={({ pressed }) => [
-                      styles.more,
-                      { backgroundColor: p.raised, opacity: pressed ? 0.6 : 1 },
-                    ]}
-                  >
-                    <Txt role="listTitle12">+{hiddenCount}</Txt>
-                  </Pressable>
-                ) : null}
-              </View>
-            </View>
-
-            <View style={styles.chat}>
-              <Txt role="section" style={styles.chatTitle}>
-                {t('run.chat')}
-              </Txt>
-              {(runDetail?.messages ?? []).map((m) => (
-                <View key={m.id} style={styles.message}>
-                  <View style={styles.messageHead}>
-                  <Txt role="listTitle12">
-                    {m.author}
-                    {m.pinned ? ` · ${t('run.pinned')}` : ''}
+          <View style={styles.head}>
+            <Txt role="appLabel" color={p.accentText}>
+              {dayFull(run.starts_at)} · {timeOfDay(run.starts_at)}
+            </Txt>
+            <Txt role="sheetTitle" style={styles.title}>
+              {run.title}
+            </Txt>
+            <Txt role="appBody" muted style={styles.desc}>
+              {run.description}
+            </Txt>
+            {changed || run.override_notes ? (
+              <View style={[styles.banner, { borderLeftColor: brand.accent, backgroundColor: p.raised }]}>
+                {changed ? (
+                  <Txt role="appMetaBold">
+                    {t(cancelled ? 'run.isCancelled' : 'run.changedBanner')}
                   </Txt>
-                  <MoreButton
-                    kind="message"
-                    id={m.id}
-                    authorId={m.author_id}
-                    author={m.author}
-                    mine={m.author_id === me?.id}
-                    onChanged={() => {
-                      openRun(run.occurrence_id);
-                      void refresh();
-                    }}
-                  />
-                  </View>
-                  <Txt role="appMeta" muted style={styles.messageBody}>
-                    {m.body}
-                  </Txt>
-                </View>
-              ))}
+                ) : null}
+                {run.override_notes ? <Txt role="appMeta">{run.override_notes}</Txt> : null}
+              </View>
+            ) : null}
 
-              <View style={styles.composer}>
-                <TextInput
-                  value={draft}
-                  onChangeText={setDraft}
-                  placeholder={t('run.messagePlaceholder')}
-                  placeholderTextColor={p.muted}
-                  onSubmitEditing={send}
-                  returnKeyType="send"
-                  accessibilityLabel={t('run.messagePlaceholder')}
-                  maxFontSizeMultiplier={1.6}
-                  style={[
-                    styles.input,
-                    { color: p.text, backgroundColor: p.raised },
-                  ]}
+            <View style={styles.actions}>
+              {!cancelled ? (
+                <SecondaryButton
+                  label={t('run.addCalendar')}
+                  onPress={() => addRunToCalendar(run as RunSummary)}
+                  style={styles.action}
                 />
+              ) : null}
+              {isLeader ? (
+                <SecondaryButton
+                  label={t('run.manage')}
+                  onPress={() => {
+                    closeRun();
+                    router.push({ pathname: '/manage-run', params: { id: run.occurrence_id } });
+                  }}
+                  style={styles.action}
+                />
+              ) : null}
+            </View>
+          </View>
+
+          {/* No fixed spot means the place is announced in the group, so lead there. */}
+          <View style={styles.map}>
+            {run.meet_lat !== null && run.meet_lng !== null ? (
+              <MeetMap lat={run.meet_lat} lng={run.meet_lng} label={run.meet_point} height={130} />
+            ) : (
+              <SecondaryButton label={t('run.whatsapp')} onPress={openWhatsApp} />
+            )}
+          </View>
+
+          <View style={styles.facts}>
+            <Fact label={t('run.meet')} value={run.meet_point} />
+            <Fact label={t('run.distance')} value={run.distance_label} />
+            <Fact label={t('run.surface')} value={run.surface} />
+            <Fact label={t('run.afterLabel')} value={run.after_label} />
+          </View>
+
+          <View style={styles.section}>
+            <Txt role="section" style={styles.sectionTitle}>
+              {t('run.pickPace')}
+            </Txt>
+            <PaceSelector
+              value={pace}
+              onChange={setPace}
+              counts={run.pace_group_counts}
+            />
+          </View>
+
+          <View style={styles.section}>
+            <Txt role="section" style={styles.sectionTitle}>
+              {t('run.going', { n: run.going_count })}
+            </Txt>
+            <View style={styles.roster}>
+              {visibleRoster.map((m) => (
+                <InitialsSquare
+                  key={m.member_id}
+                  initials={m.is_me ? upper(t('compose.you')) : m.initials}
+                  size={36}
+                  me={m.is_me}
+                />
+              ))}
+              {hiddenCount > 0 ? (
                 <Pressable
-                  onPress={send}
-                  disabled={!draft.trim()}
+                  onPress={() => setRosterOpen(true)}
                   accessibilityRole="button"
-                  accessibilityLabel={t('run.sendLabel')}
-                  accessibilityState={{ disabled: !draft.trim() }}
+                  accessibilityLabel={t('run.moreRunners', { n: hiddenCount })}
                   style={({ pressed }) => [
-                    styles.send,
-                    { opacity: !draft.trim() ? 0.45 : pressed ? 0.6 : 1 },
+                    styles.more,
+                    { backgroundColor: p.raised, opacity: pressed ? 0.6 : 1 },
                   ]}
                 >
-                  <Txt role="button11" color={p.accentText}>
-                    {t('run.send')}
-                  </Txt>
+                  <Txt role="listTitle12">+{hiddenCount}</Txt>
                 </Pressable>
-              </View>
+              ) : null}
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+          </View>
+
+          <View style={styles.chat}>
+            <Txt role="section" style={styles.chatTitle}>
+              {t('run.chat')}
+            </Txt>
+            {(runDetail?.messages ?? []).map((m) => (
+              <View key={m.id} style={styles.message}>
+                <View style={styles.messageHead}>
+                <Txt role="listTitle12">
+                  {m.author}
+                  {m.pinned ? ` · ${t('run.pinned')}` : ''}
+                </Txt>
+                <MoreButton
+                  kind="message"
+                  id={m.id}
+                  authorId={m.author_id}
+                  author={m.author}
+                  mine={m.author_id === me?.id}
+                  onChanged={() => {
+                    openRun(run.occurrence_id);
+                    void refresh();
+                  }}
+                />
+                </View>
+                <Txt role="appMeta" muted style={styles.messageBody}>
+                  {m.body}
+                </Txt>
+              </View>
+            ))}
+
+            <View style={styles.composer}>
+              <TextInput
+                ref={input}
+                value={draft}
+                onChangeText={setDraft}
+                placeholder={t('run.messagePlaceholder')}
+                placeholderTextColor={p.muted}
+                onSubmitEditing={send}
+                returnKeyType="send"
+                // Keep the keyboard up after sending, for the next message.
+                submitBehavior="submit"
+                accessibilityLabel={t('run.messagePlaceholder')}
+                maxFontSizeMultiplier={1.6}
+                style={[
+                  styles.input,
+                  { color: p.text, backgroundColor: p.raised },
+                ]}
+              />
+              <Pressable
+                onPress={send}
+                disabled={!draft.trim()}
+                accessibilityRole="button"
+                accessibilityLabel={t('run.sendLabel')}
+                accessibilityState={{ disabled: !draft.trim() }}
+                style={({ pressed }) => [
+                  styles.send,
+                  { opacity: !draft.trim() ? 0.45 : pressed ? 0.6 : 1 },
+                ]}
+              >
+                <Txt role="button11" color={p.accentText}>
+                  {t('run.send')}
+                </Txt>
+              </Pressable>
+            </View>
+          </View>
+        </ScrollView>
       ) : null}
     </BottomSheet>
   );
@@ -294,7 +300,6 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   scroll: { paddingBottom: 12 },
 
   head: { paddingHorizontal: space.gutter, paddingBottom: 20 },

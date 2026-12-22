@@ -183,8 +183,22 @@ export interface RunContact {
   contact_phone: string | null;
 }
 
+/** The parts of a run that are written by people, so exist once per language. */
+export interface RunText {
+  title: string;
+  subtitle: string;
+  meet_point: string;
+  distance_label: string;
+  surface: string;
+  after_label: string;
+  description: string;
+}
+
 export interface SeriesDetails {
   id: string;
+  slug: string;
+  /** Turkish text. Anything missing falls back to English. */
+  tr?: Partial<RunText>;
   title: string;
   /** ISO: 1 = Monday. */
   weekday: number;

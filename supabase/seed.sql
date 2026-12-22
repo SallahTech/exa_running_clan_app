@@ -36,6 +36,27 @@ values
    '{4:45,6:00,6:30,7:00,open}')
 on conflict (slug) do nothing;
 
+-- Turkish text, as in 0009_run_translations.sql
+update public.run_series set tr = jsonb_build_object(
+  'title',          'Trackday',
+  'subtitle',       'İnterval · kendi programın',
+  'meet_point',     '20 Temmuz veya GAÜ stadı',
+  'distance_label', 'Pist antrenmanı',
+  'surface',        'Pist',
+  'after_label',    'Kahve',
+  'description',    'Pist ve interval. Herkes kendi programını koşar. Genelde 20 Temmuz Stadı’nda, 3rd Generation Café’nin yanında ya da GAÜ stadında.'
+) where slug = 'track' and tr = '{}'::jsonb;
+
+update public.run_series set tr = jsonb_build_object(
+  'title',          'Uzun Koşu',
+  'subtitle',       'Kendi mesafen · her tempoya yer var',
+  'meet_point',     'WhatsApp’ta duyurulur',
+  'distance_label', 'Uzun koşu',
+  'surface',        'Yol',
+  'after_label',    'Kahve',
+  'description',    'Haftanın uzun koşusu, kendi mesafen ve kendi temponla. Yer WhatsApp grubunda duyurulur. Sonrasında birlikte kahve.'
+) where slug = 'long' and tr = '{}'::jsonb;
+
 -- eight weeks forward, plus the last four weeks back so history can attach to runs
 select public.ensure_occurrences(8);
 

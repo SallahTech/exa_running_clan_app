@@ -35,12 +35,14 @@ import type {
   Race,
   RunDetail,
   RunSummary,
+  SeriesDetails,
 } from '../data/types';
 import { feedback } from '../ui/feedback';
 import { useToast } from '../ui/Toast';
 import { useAuth } from './AuthProvider';
 import { notificationsAllowed, registerForPush, syncRunReminders } from '../data/notifications';
-import { t } from '../i18n';
+import { localizePost, localizeRun } from '../data/localize';
+import { t, useI18n } from '../i18n';
 
 interface ClanValue {
   loading: boolean;
@@ -92,14 +94,24 @@ export function ClanProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [me, setMe] = useState<Me | null>(null);
-  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [rawRuns, setRuns] = useState<RunSummary[]>([]);
+  const [series, setSeries] = useState<SeriesDetails[]>([]);
   const [stats, setStats] = useState<MyStats | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
-  const [feed, setFeed] = useState<FeedPost[]>([]);
+  const [rawFeed, setFeed] = useState<FeedPost[]>([]);
   const [races, setRaces] = useState<Race[]>([]);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [openRunId, setOpenRunId] = useState<string | null>(null);
-  const [runDetail, setRunDetail] = useState<RunDetail | null>(null);
+  const [rawDetail, setRunDetail] = useState<RunDetail | null>(null);
+
+  // State keeps what the server sent; screens read it in the member's language.
+  const { lang } = useI18n();
+  const runs = useMemo(() => rawRuns.map((r) => localizeRun(r, series, lang)), [rawRuns, series, lang]);
+  const feed = useMemo(() => rawFeed.map((p) => localizePost(p, series, lang)), [rawFeed, series, lang]);
+  const runDetail = useMemo(
+    () => (rawDetail ? localizeRun(rawDetail, series, lang) : null),
+    [rawDetail, series, lang],
+  );
 
   const pace: PaceGroup = me?.pace_group ?? 'open';
 
@@ -113,7 +125,7 @@ export function ClanProvider({ children }: { children: ReactNode }) {
       // database or a long-idle one still has runs to show.
       await api.ensureOccurrences(8).catch(() => undefined);
 
-      const [meRow, runRows, statRow, board, posts, raceRows, ch] = await Promise.all([
+      const [meRow, runRows, statRow, board, posts, raceRows, ch, seriesRows] = await Promise.all([
         api.getMe(),
         api.getUpcomingRuns(8),
         api.getMyStats(),
@@ -121,6 +133,8 @@ export function ClanProvider({ children }: { children: ReactNode }) {
         api.getFeed(),
         api.getRaces(),
         api.getActiveChallenge(),
+        // Without the translations the runs still show, in English.
+        api.getAllSeries().catch(() => []),
       ]);
 
       setMe(meRow);
@@ -130,6 +144,7 @@ export function ClanProvider({ children }: { children: ReactNode }) {
       setFeed(posts ?? []);
       setRaces(raceRows ?? []);
       setChallenge(ch);
+      setSeries(seriesRows);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -161,11 +176,11 @@ export function ClanProvider({ children }: { children: ReactNode }) {
     if (error && hasLoaded) showToast(t('toast.refreshFailed'));
   }, [error, hasLoaded, showToast]);
 
-  // Reminders follow the runs the member has joined.
+  // Reminders follow the runs the member has joined, in the language they read.
   const remindersOn = me?.notify_run_day ?? false;
   const memberId = me?.id;
   const reminderKey = runs
-    .map((r) => `${r.occurrence_id}:${r.my_rsvp?.state}:${r.status}:${r.starts_at}:${r.meet_point}`)
+    .map((r) => `${r.occurrence_id}:${r.my_rsvp?.state}:${r.status}:${r.starts_at}:${r.title}:${r.meet_point}`)
     .join('|');
   useEffect(() => {
     if (!memberId) return;
@@ -176,7 +191,7 @@ export function ClanProvider({ children }: { children: ReactNode }) {
     });
     // reminderKey stands in for runs: refetching identical data shouldn't reschedule.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [memberId, remindersOn, reminderKey]);
+  }, [memberId, remindersOn, reminderKey, lang]);
 
   // ---------------------------------------------------------------- run sheet
 

@@ -7,6 +7,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { space } from '../theme/tokens';
+import { t } from '../i18n';
 import { usePalette } from '../theme/ThemeProvider';
 import { Txt } from './Txt';
 
@@ -31,7 +32,7 @@ export function ScreenHeader({ kicker, title, actionLabel, onAction }: ScreenHea
           accessibilityLabel={actionLabel}
           style={({ pressed }) => [styles.action, { opacity: pressed ? 0.5 : 1 }]}
         >
-          {actionLabel === 'Back' ? (
+          {actionLabel === t('common.back') ? (
             <ChevronLeft size={20} color={p.muted} strokeWidth={2.5} strokeLinecap="square" />
           ) : null}
           <Txt role="button11" muted>

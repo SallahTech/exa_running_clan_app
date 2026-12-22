@@ -31,10 +31,10 @@ interface Row {
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-async function send(rows: Row[], copy: (typeof COPY)[keyof typeof COPY], arg: string, url: string) {
+async function send(rows: Row[], copy: (typeof COPY)[keyof typeof COPY], arg: string | Record<Lang, string>, url: string) {
   const messages = rows.map((r) => {
     const lang: Lang = r.locale === 'tr' ? 'tr' : 'en';
-    return { to: r.token, sound: 'default', ...copy[lang](arg), data: { url } };
+    return { to: r.token, sound: 'default', ...copy[lang](typeof arg === 'string' ? arg : arg[lang]), data: { url } };
   });
 
   // Expo accepts at most 100 messages per request.
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
 
     const { data: occ } = await db
       .from('run_occurrence')
-      .select('status, run_series(title)')
+      .select('status, run_series(title, tr)')
       .eq('id', occurrenceId)
       .single();
     if (!occ) return json(404, { error: 'no such run' });
@@ -79,9 +79,10 @@ Deno.serve(async (req) => {
     const ids = (going ?? []).map((g) => g.member_id);
     const { data: rows } = await db.from('push_token').select('token, locale').in('member_id', ids);
 
-    const series = occ.run_series as unknown as { title: string };
+    const series = occ.run_series as unknown as { title: string; tr: { title?: string } };
+    const title = { en: series.title, tr: series.tr.title?.trim() || series.title };
     const copy = occ.status === 'cancelled' ? COPY.cancelled : COPY.changed;
-    return json(200, { sent: await send(rows ?? [], copy, series.title, '/') });
+    return json(200, { sent: await send(rows ?? [], copy, title, '/') });
   }
 
   if (type === 'new_comment') {
